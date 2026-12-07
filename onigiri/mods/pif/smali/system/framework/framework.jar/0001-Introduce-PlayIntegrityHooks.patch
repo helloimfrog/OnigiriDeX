@@ -210,7 +210,7 @@ index 00000000..0d5593e1
 +
 +.field private static final blacklist PIF_SECURITY_PATCH:Ljava/lang/String; = "2026-10-05"
 +
-+.field private static final blacklist PIF_VERSION:Ljava/lang/String; = "20261016"
++.field private static final blacklist PIF_VERSION:Ljava/lang/String; = "20261011"
 +
 +.field private static final blacklist TAG:Ljava/lang/String; = "PlayIntegrityHooks"
 +
@@ -811,7 +811,7 @@ index 00000000..0d5593e1
 +
 +    move-result v1
 +
-+    const-string v2, "20261016"
++    const-string v2, "20261011"
 +
 +    invoke-static {v2}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
 +
@@ -829,7 +829,7 @@ index 00000000..0d5593e1
 +
 +    move-result-object v0
 +
-+    const-string v1, ", Frameworks version: 20261016"
++    const-string v1, ", Frameworks version: 20261011"
 +
 +    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 +
