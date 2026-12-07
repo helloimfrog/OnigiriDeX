@@ -1,17 +1,15 @@
 From: Onigiri
 Subject: [PATCH 1/4] build(kernel): integrate official KernelSU and SUSFS
 diff --git a/build.sh b/build.sh
-index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62cdfe9262 100755
+index 14271c74d7c8aa65dbbec863367e26595fa51dea..097547e1d42a1919fb39fa518922aef50ff1595b 100755
 --- a/build.sh
 +++ b/build.sh
-@@ -11,15 +11,17 @@ export TOOLCHAIN_VERSION="r614150"
+@@ -11,15 +11,18 @@ export TOOLCHAIN_VERSION="r614150"
  export TOOLCHAIN_URL="https://github.com/GoRhanHee/samsung_sm8550_toolchain/releases/download/clang23-ndk26d/toolchain-clang23-ndk26d.tar.xz"
  export CLANG_TOOLCHAIN_DIR="${KERNEL_PLATFORM}/prebuilts/clang/host/linux-x86/clang-${TOOLCHAIN_VERSION}"
  export CLANG_BIN="${CLANG_TOOLCHAIN_DIR}/bin/clang"
 -export KSU_NEXT_REF="896f45a78c0806cfd585c4e14e6989f867b143d7"
 -export KSU_SETUP_URL="https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/${KSU_NEXT_REF}/kernel/setup.sh"
--# NoMount v2.3.1
--export NOMOUNT_REF="6849f00a342b80338fb4398765f75f014dbcd557"
 +export TOOLCHAIN_SHA256="f71357f3cba9736f981a62941058b09448382ed397670986416e699b941e4937"
 +export KSU_REF="0c0fdb960178fa12d80d6cbcfdcb6ad8be6a865d"
 +export KSU_SETUP_URL="https://raw.githubusercontent.com/tiann/KernelSU/${KSU_REF}/kernel/setup.sh"
@@ -20,7 +18,8 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
 +export SUSFS_KSU_PATCH_SHA256="8e334fd6e803b40e65215c350a391949ab6fb89d994b5f6340fbc6a450e18629"
 +export SUSFS_PROFILE_PATCH_FILE="${SOURCE_DIR}/patches/susfs/0003-Onigiri-preserve-root-profile-permissions.patch"
 +export SUSFS_KERNEL_PATCH_FILE="${SOURCE_DIR}/patches/susfs/0002-susfs-2.3.0-android13-5.15.patch"
-+export NOMOUNT_REF="5a610db7649a59eb3e3d710653618d594941f8da"
+ # NoMount v2.3.1
+ export NOMOUNT_REF="6849f00a342b80338fb4398765f75f014dbcd557"
  export NOMOUNT_SETUP_URL="https://raw.githubusercontent.com/maxsteeel/nomount/${NOMOUNT_REF}/kernel/setup.sh"
  
 -export SUSFS_REF="c1d1da42b74771944207ec45aaceff9c57e84985"
@@ -29,7 +28,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
  export BASE_DEFCONFIG_FILE="${SOURCE_DIR}/custom_defconfigs/gorhanhee_defconfig"
  export AOSP_DEFCONFIG_FILE="${SOURCE_DIR}/custom_defconfigs/aosp_defconfig"
  export KSU_DEFCONFIG_FILE="${SOURCE_DIR}/custom_defconfigs/ksu_defconfig"
-@@ -27,30 +29,21 @@ export SUSFS_DEFCONFIG_FILE="${SOURCE_DIR}/custom_defconfigs/susfs_defconfig"
+@@ -27,30 +30,21 @@ export SUSFS_DEFCONFIG_FILE="${SOURCE_DIR}/custom_defconfigs/susfs_defconfig"
  
  usage() {
      cat <<EOF
@@ -66,7 +65,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
          ;;
      *)
          usage >&2
-@@ -58,7 +51,7 @@ case "${1:-vanilla}" in
+@@ -58,7 +52,7 @@ case "${1:-vanilla}" in
          ;;
  esac
  case "${2:-oneui}" in
@@ -75,7 +74,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
          export ROM_VARIANT="${2:-oneui}"
          ;;
      *)
-@@ -71,7 +64,7 @@ esac
+@@ -71,7 +65,7 @@ esac
  # Universal build profile.  Child scripts receive configuration only through
  # exported variables, so every phase can also be invoked independently.
  export BUILD_TARGET="universal"
@@ -84,7 +83,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
  export PROJECT_NAME="universal"
  export SEC_PROJECT_CONFIG="universal"
  export REGION="universal"
-@@ -91,18 +84,10 @@ export ANDROID_KERNEL_OUT="${OUT_DIR}/android-kernel-out"
+@@ -91,18 +85,10 @@ export ANDROID_KERNEL_OUT="${OUT_DIR}/android-kernel-out"
  export PACKAGING_WORK_DIR="${OUT_DIR}/tmp/run-${BASHPID}"
  export DOWNLOAD_DIR="${OUT_DIR}/downloads/run-${BASHPID}"
  export TMPDIR="${PACKAGING_WORK_DIR}/process-tmp"
@@ -105,7 +104,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
  
  # Kernel build settings consumed by Qualcomm's native common/MSM mixed build.
  export JOBS="$(nproc)"
-@@ -112,16 +97,24 @@ export HERMETIC_TOOLCHAIN="0"
+@@ -112,16 +98,24 @@ export HERMETIC_TOOLCHAIN="0"
  export KMI_SYMBOL_LIST_STRICT_MODE="0"
  export TRIM_NONLISTED_KMI="0"
  export ABI_DEFINITION=""
@@ -129,12 +128,12 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
  export LC_ALL="C"
 -export KBUILD_BUILD_USER="GoRhanHee"
 -export KBUILD_BUILD_HOST="SM8550-Kernel"
-+export KBUILD_BUILD_USER="$(id -un)"
-+export KBUILD_BUILD_HOST="$(uname -n)"
++export KBUILD_BUILD_USER="Onigiri"
++export KBUILD_BUILD_HOST="SM-F731B"
  export KBUILD_BUILD_TIMESTAMP="$(date)"
  export KBUILD_BUILD_VERSION="1"
  
-@@ -184,10 +177,11 @@ record_common_state
+@@ -184,10 +178,11 @@ record_common_state
  validate_msm_state
  snapshot_msm_wlan_link
  snapshot_msm_defconfigs
@@ -148,7 +147,7 @@ index 14271c74d7c8aa65dbbec863367e26595fa51dea..c7c9ab9715d7d4cd791b5dabf18d8f62
  
  "${SCRIPTS_DIR}/build_kernel.sh"
 diff --git a/custom_defconfigs/gorhanhee_defconfig b/custom_defconfigs/gorhanhee_defconfig
-index 28a87fe68b21852da097eeecdf7348aececf081a..f8db04f4ba3e7cef156f4c5b81a23bd598093f42 100644
+index 28a87fe68b21852da097eeecdf7348aececf081a..37539ec46fda5dea601313f011a50db7ed15e19e 100644
 --- a/custom_defconfigs/gorhanhee_defconfig
 +++ b/custom_defconfigs/gorhanhee_defconfig
 @@ -19,7 +19,7 @@ CONFIG_WERROR=n
@@ -156,7 +155,7 @@ index 28a87fe68b21852da097eeecdf7348aececf081a..f8db04f4ba3e7cef156f4c5b81a23bd5
  
  # Add LOCALVERSION
 -CONFIG_LOCALVERSION="-GoRhanHee-Kernel"
-+CONFIG_LOCALVERSION="-frogskernel-onigiri"
++CONFIG_LOCALVERSION="-onigiri"
  CONFIG_LOCALVERSION_AUTO=n
  
  # Kernel configurations for full DroidSpaces support for GKI
