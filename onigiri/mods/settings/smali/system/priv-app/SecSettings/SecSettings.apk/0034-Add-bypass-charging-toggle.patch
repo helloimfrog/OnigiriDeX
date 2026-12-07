@@ -3,8 +3,9 @@ Subject: [PATCH] Add a default-off Bypass charging toggle
 
 The switch stores persist.sys.onigiri.bypass_charging. onigiri-bypass.rc starts
 onigiri-bypass.sh, which runs the phone from the charger instead of charging the battery
-while a 15W or faster power source is connected. That includes a computer's USB-C port
-that supplies 15W or more over power delivery, but never a computer's standard USB port.
+while a wired 15W or faster power source is connected. That includes DeX hubs and a
+computer's USB-C port that supply 15W or more over power delivery, but never wireless
+charging or a computer's standard USB port.
 
 diff --git a/res/values-vi/strings.xml b/res/values-vi/strings.xml
 --- a/res/values-vi/strings.xml
@@ -14,7 +15,7 @@ diff --git a/res/values-vi/strings.xml b/res/values-vi/strings.xml
      <string name="onigiri_mirror_fit_title">Phản chiếu vừa màn hình rời</string>
      <string name="onigiri_dex_hdr_title">Gửi HDR tới màn hình rời</string>
 +    <string name="onigiri_bypass_charging_title">Bypass Charging</string>
-+    <string name="onigiri_bypass_charging_summary">Khi cắm nguồn sạc từ 15W trở lên, máy lấy điện trực tiếp từ nguồn và không sạc pin. Không hoạt động với cổng USB thường của máy tính hoặc khi pin dưới 20%.</string>
++    <string name="onigiri_bypass_charging_summary">Khi cắm nguồn sạc có dây từ 15W trở lên, máy lấy điện trực tiếp từ nguồn và không sạc pin. Không hoạt động khi sạc không dây, với cổng USB thường của máy tính hoặc khi pin dưới 20%.</string>
  </resources>
 diff --git a/res/values/strings.xml b/res/values/strings.xml
 --- a/res/values/strings.xml
@@ -24,7 +25,7 @@ diff --git a/res/values/strings.xml b/res/values/strings.xml
      <string name="onigiri_mirror_fit_title">Fit mirroring to monitor</string>
      <string name="onigiri_dex_hdr_title">Send HDR to monitor</string>
 +    <string name="onigiri_bypass_charging_title">Bypass charging</string>
-+    <string name="onigiri_bypass_charging_summary">On a 15W or faster power source, the phone runs straight from it and doesn\'t charge the battery. Not used on a computer\'s standard USB port or below 20% battery.</string>
++    <string name="onigiri_bypass_charging_summary">On a wired 15W or faster power source, the phone runs straight from it and doesn\'t charge the battery. Not used on wireless charging, a computer\'s standard USB port, or below 20% battery.</string>
  </resources>
 diff --git a/res/xml/onigiri_settings.xml b/res/xml/onigiri_settings.xml
 --- a/res/xml/onigiri_settings.xml
